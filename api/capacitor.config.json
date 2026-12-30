@@ -1,0 +1,19 @@
+{
+  "appId": "com.slabroi.app",
+  "appName": "SlabROI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "backgroundColor": "#0b1120",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b1120"
+    }
+  }
+}

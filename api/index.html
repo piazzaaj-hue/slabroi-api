@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlabROI — Card Grading ROI &amp; EV Calculator</title>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              bg: '#0b1120',
+              emerald: '#10b981',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    /* Custom range slider styling */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #0b1120;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+      transition: transform 0.12s ease;
+    }
+    input[type='range']::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type='range']::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #0b1120;
+      cursor: pointer;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#0b1120]/85 border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="7" x2="16" y2="7" />
+            <polyline points="8 15 11 12 13 14 16 10" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-lg font-extrabold tracking-tight text-white">Slab<span class="text-emerald-400">ROI</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700/70">EV Calculator</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          AI Vision Ready
+        </span>
+        <button id="open-pro-modal-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold text-xs sm:text-sm px-3.5 py-2 transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+          </svg>
+          Pro Plan
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- 0. NEW HEADER VIDEO WALKTHROUGH ("How It Works") -->
+    <section class="rounded-2xl bg-[#111827] border border-slate-800 overflow-hidden shadow-xl shadow-black/25">
+      <button id="walkthrough-toggle-btn" type="button" class="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-800/40 transition cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center flex-shrink-0 text-emerald-400">
+            <svg class="w-4 h-4 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-bold text-white truncate">How SlabROI Works <span class="text-emerald-400 font-semibold">(60-Sec Walkthrough)</span></h2>
+            <p class="text-[11px] sm:text-xs text-slate-400 truncate">Interactive 4-step demo — see how front/back AI scanning &amp; 2026 fee math work</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-full">Interactive Demo</span>
+          <svg id="walkthrough-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </button>
+
+      <div id="walkthrough-body" class="border-t border-slate-800/80 p-5 sm:p-6 space-y-4">
+        <!-- Embedded HTML5 Walkthrough Video -->
+        <div id="wt-video-wrapper" class="relative rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden shadow-lg shadow-black/40">
+          <video
+            id="wt-video-el"
+            src="http://googleusercontent.com/generated_video_content/8706425743531679139"
+            autoplay
+            loop
+            muted
+            playsinline
+            controls
+            preload="metadata"
+            class="w-full max-h-[420px] object-cover bg-slate-950 block"
+          ></video>
+          <div id="wt-video-fallback" class="hidden p-4 bg-slate-950/95 border-t border-slate-800 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+            <span>Video preview unavailable in this sandboxed browser. Switch to the interactive 4-step walkthrough below.</span>
+            <button id="wt-show-interactive-btn" type="button" class="text-emerald-400 hover:text-emerald-300 font-semibold underline cursor-pointer">Open Interactive Steps</button>
+          </div>
+        </div>
+
+        <!-- Toggle Header for Interactive 4-Step Walkthrough -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Looping demo video embedded. Controls enabled for sound &amp; scrubbing.</span>
+          </p>
+          <button id="wt-toggle-steps-btn" type="button" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 px-3 py-1 rounded-full transition cursor-pointer">
+            Show 4-Step Interactive Walkthrough
+          </button>
+        </div>
+
+        <!-- Animated Video Player Mockup (Collapsible Fallback / Companion) -->
+        <div id="wt-interactive-panel" class="hidden relative rounded-2xl bg-gradient-to-br from-slate-950 via-[#0d1526] to-emerald-950/35 border border-slate-800 p-5 sm:p-6 overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="space-y-2.5 max-w-2xl">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="wt-step-badge" class="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Step 1 of 4</span>
+                <span id="wt-timecode" class="text-[11px] font-mono text-slate-500">0:00 / 1:00</span>
+              </div>
+              <h3 id="wt-step-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">1. Snap Front &amp; Back Photos</h3>
+              <p id="wt-step-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Upload or capture crisp photos of both sides of any sports or TCG card directly from your phone or desktop.</p>
+            </div>
+
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <button id="wt-play-btn" type="button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                <svg id="wt-play-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <svg id="wt-pause-icon" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span id="wt-play-text">Play Walkthrough</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div id="wt-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-100" style="width: 25%"></div>
+          </div>
+
+          <!-- Clickable Step Pills -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-4">
+            <button data-wt-step="0" type="button" class="wt-pill rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-2 text-left transition cursor-pointer">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Step 1</div>
+              <div class="text-xs font-semibold text-white truncate">Snap Front &amp; Back</div>
+            </button>
+            <button data-wt-step="1" type="button" class="wt-pill rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-left hover:border-slate-700 transition cursor-pointer">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 2</div>
+              <div class="text-xs font-semibold text-slate-300 truncate">AI Checks Defects &amp; Comps</div>
+            </button>
+            <button data-wt-step="2" type="button" class="wt-pill rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-left hover:border-slate-700 transition cursor-pointer">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 3</div>
+              <div class="text-xs font-semibold text-slate-300 truncate">Pick Grader &amp; Tier</div>
+            </button>
+            <button data-wt-step="3" type="button" class="wt-pill rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-left hover:border-slate-700 transition cursor-pointer">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 4</div>
+              <div class="text-xs font-semibold text-slate-300 truncate">Get Instant EV Verdict</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. AI Front & Back Card Scanner -->
+    <section class="rounded-2xl bg-gradient-to-br from-slate-900/95 via-slate-900/85 to-emerald-950/30 border border-emerald-500/25 p-5 sm:p-6 shadow-xl shadow-black/25">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base font-bold text-white tracking-tight">AI Front &amp; Back Card Scanner</h2>
+              <span class="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Gemini 2.5 Flash</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Snap or drop photos of both sides. AI identifies the card, inspects centering/corners/edges/surface, and auto-fills comps &amp; grade odds.</p>
+          </div>
+        </div>
+
+        <button id="clear-photos-btn" type="button" class="hidden self-start sm:self-center text-xs font-medium text-slate-400 hover:text-rose-300 px-3 py-1.5 rounded-lg hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer">
+          Clear Photos
+        </button>
+      </div>
+
+      <!-- Dual Upload / Camera Dropzones -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+        <!-- Front of Card -->
+        <div id="front-dropzone" class="group relative rounded-2xl border-2 border-dashed border-slate-700/90 hover:border-emerald-500/60 bg-slate-950/60 transition overflow-hidden min-h-[185px] flex flex-col items-center justify-center p-4 text-center cursor-pointer">
+          <input id="front-input" type="file" accept="image/*" capture="environment" class="sr-only" />
+          <div id="front-placeholder" class="flex flex-col items-center gap-2 pointer-events-none">
+            <div class="w-11 h-11 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-emerald-400 group-hover:border-emerald-500/40 transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </div>
+            <div class="text-sm font-semibold text-slate-200">Front of Card</div>
+            <div class="text-[11px] text-slate-500">Tap for camera, upload, or drag &amp; drop</div>
+          </div>
+          <img id="front-preview" alt="Front of card preview" class="hidden absolute inset-0 w-full h-full object-contain bg-slate-950 p-2" />
+          <button id="front-remove-btn" type="button" aria-label="Remove front photo" class="hidden absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-slate-900/90 hover:bg-rose-500 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <span id="front-label-chip" class="hidden absolute bottom-2.5 left-2.5 z-10 rounded-md bg-slate-900/90 border border-slate-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">Front</span>
+        </div>
+
+        <!-- Back of Card -->
+        <div id="back-dropzone" class="group relative rounded-2xl border-2 border-dashed border-slate-700/90 hover:border-emerald-500/60 bg-slate-950/60 transition overflow-hidden min-h-[185px] flex flex-col items-center justify-center p-4 text-center cursor-pointer">
+          <input id="back-input" type="file" accept="image/*" capture="environment" class="sr-only" />
+          <div id="back-placeholder" class="flex flex-col items-center gap-2 pointer-events-none">
+            <div class="w-11 h-11 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-emerald-400 group-hover:border-emerald-500/40 transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="7" y1="8" x2="17" y2="8" />
+                <line x1="7" y1="12" x2="17" y2="12" />
+                <line x1="7" y1="16" x2="13" y2="16" />
+              </svg>
+            </div>
+            <div class="text-sm font-semibold text-slate-200">Back of Card</div>
+            <div class="text-[11px] text-slate-500">Tap for camera, upload, or drag &amp; drop</div>
+          </div>
+          <img id="back-preview" alt="Back of card preview" class="hidden absolute inset-0 w-full h-full object-contain bg-slate-950 p-2" />
+          <button id="back-remove-btn" type="button" aria-label="Remove back photo" class="hidden absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-slate-900/90 hover:bg-rose-500 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <span id="back-label-chip" class="hidden absolute bottom-2.5 left-2.5 z-10 rounded-md bg-slate-900/90 border border-slate-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300">Back</span>
+        </div>
+      </div>
+
+      <!-- Analyze & Demo Scan Buttons -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+        <button id="analyze-card-btn" type="button" disabled class="inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-slate-950 font-bold text-sm px-6 py-3 shadow-lg shadow-emerald-500/15 disabled:shadow-none transition active:scale-[0.99] cursor-pointer">
+          <svg id="analyze-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z" />
+          </svg>
+          <svg id="analyze-spinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span id="analyze-btn-text">Analyze Card with AI</span>
+        </button>
+
+        <button id="demo-scan-btn" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm px-5 py-3 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3" />
+          </svg>
+          Try Demo Scan
+        </button>
+
+        <span id="scan-status-text" class="text-xs text-slate-400">Upload at least the front photo, or click <strong>Try Demo Scan</strong> to preview auto-fill.</span>
+      </div>
+
+      <!-- AI Condition Report (Shown after scan or demo) -->
+      <div id="ai-report-panel" class="hidden mt-5 rounded-xl bg-slate-950/80 border border-emerald-500/30 p-4 space-y-3 animate-fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              AI Scanned
+            </span>
+            <span id="ai-detected-meta" class="text-xs font-medium text-slate-300"></span>
+          </div>
+          <span id="ai-centering-badge" class="text-[11px] font-mono text-sky-300 bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 rounded-md"></span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Centering</div>
+            <div id="ai-note-centering" class="text-slate-200 font-medium leading-snug">—</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Corners</div>
+            <div id="ai-note-corners" class="text-slate-200 font-medium leading-snug">—</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Edges</div>
+            <div id="ai-note-edges" class="text-slate-200 font-medium leading-snug">—</div>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500 mb-0.5">Surface</div>
+            <div id="ai-note-surface" class="text-slate-200 font-medium leading-snug">—</div>
+          </div>
+        </div>
+
+        <p id="ai-summary-text" class="text-xs text-slate-400 leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- Main Calculator Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Inputs (7 cols on lg) -->
+      <section class="lg:col-span-7 space-y-6">
+
+        <!-- Card Details & Service Tier -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 space-y-5 shadow-lg shadow-black/20">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Card Details &amp; Service</h3>
+            <span id="ai-scanned-field-badge" class="hidden inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+              AI Auto-Filled
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="card-name" class="block text-xs font-medium text-slate-400 mb-1.5">Card Name / Description</label>
+              <input id="card-name" type="text" placeholder="e.g. 2023 Bowman Chrome Draft Refractor #325" value="2023 Prizm Victor Wembanyama RC #136" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none transition" />
+            </div>
+
+            <div>
+              <label for="card-category" class="block text-xs font-medium text-slate-400 mb-1.5">Category</label>
+              <select id="card-category" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3.5 py-2.5 text-sm text-white outline-none transition cursor-pointer">
+                <option value="Sports">Sports Card</option>
+                <option value="TCG">Pokémon / TCG</option>
+                <option value="Vintage">Vintage</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Grading Service Presets -->
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="block text-xs font-medium text-slate-400">Grading Company (Dec 2026 Rates)</label>
+              <span id="upcharge-warning-badge" class="hidden inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-300">
+                &#9888; Upcharge Risk!
+              </span>
+            </div>
+
+            <!-- Company Pill Tabs -->
+            <div id="company-tabs" class="grid grid-cols-4 gap-2">
+              <button data-company="PSA" type="button" class="company-tab rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold text-xs py-2 transition cursor-pointer">PSA</button>
+              <button data-company="BGS" type="button" class="company-tab rounded-xl border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white font-bold text-xs py-2 transition cursor-pointer">BGS</button>
+              <button data-company="CGC" type="button" class="company-tab rounded-xl border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white font-bold text-xs py-2 transition cursor-pointer">CGC</button>
+              <button data-company="SGC" type="button" class="company-tab rounded-xl border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white font-bold text-xs py-2 transition cursor-pointer">SGC</button>
+            </div>
+
+            <div>
+              <label for="service-tier" class="block text-xs font-medium text-slate-400 mb-1.5">Tier, Max Declared Value &amp; Turnaround</label>
+              <select id="service-tier" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3.5 py-2.5 text-sm text-white outline-none transition cursor-pointer"></select>
+              <p id="tier-meta-note" class="text-[11px] text-slate-500 mt-1.5"></p>
+            </div>
+          </div>
+
+          <!-- Cost Inputs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div>
+              <label for="raw-purchase" class="block text-xs font-medium text-slate-400 mb-1.5">Buy Price ($)</label>
+              <input id="raw-purchase" type="number" min="0" step="1" value="35" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2.5 text-sm font-mono text-white outline-none transition" />
+            </div>
+            <div>
+              <label for="grading-fee" class="block text-xs font-medium text-slate-400 mb-1.5">Grading Fee ($)</label>
+              <input id="grading-fee" type="number" min="0" step="0.01" value="39.99" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2.5 text-sm font-mono text-white outline-none transition" />
+            </div>
+            <div>
+              <label for="shipping-fee" class="block text-xs font-medium text-slate-400 mb-1.5">Ship &amp; Prep ($)</label>
+              <input id="shipping-fee" type="number" min="0" step="1" value="10" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2.5 text-sm font-mono text-white outline-none transition" />
+            </div>
+            <div>
+              <label for="market-fee-pct" class="block text-xs font-medium text-slate-400 mb-1.5">eBay Fee (%)</label>
+              <input id="market-fee-pct" type="number" min="0" max="50" step="0.05" value="13.25" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-3 py-2.5 text-sm font-mono text-white outline-none transition" />
+            </div>
+          </div>
+
+          <!-- Compare All 4 Graders Mini-Table -->
+          <div class="pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Compare All 4 Graders (Cheapest Open Tier)</h4>
+              <span class="text-[10px] text-slate-500">Live Net EV</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900/90 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 px-3">Grader</th>
+                    <th class="py-2 px-3">Open Tier</th>
+                    <th class="py-2 px-3 text-right">Fee</th>
+                    <th class="py-2 px-3 text-right">Net EV Profit</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-graders-body" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Market Comps -->
+          <div class="pt-2 border-t border-slate-800/80">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Estimated Market Comps (USD)</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div>
+                <label for="raw-sale" class="block text-xs font-medium text-slate-400 mb-1.5">Sell Raw ($)</label>
+                <input id="raw-sale" type="number" min="0" step="1" value="45" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 px-3 py-2.5 text-sm font-mono text-sky-300 outline-none transition" />
+              </div>
+              <div>
+                <label for="val-10" class="block text-xs font-medium text-slate-400 mb-1.5">Grade 10 ($)</label>
+                <input id="val-10" type="number" min="0" step="1" value="220" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 px-3 py-2.5 text-sm font-mono text-emerald-300 outline-none transition" />
+              </div>
+              <div>
+                <label for="val-9" class="block text-xs font-medium text-slate-400 mb-1.5">Grade 9 ($)</label>
+                <input id="val-9" type="number" min="0" step="1" value="80" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 px-3 py-2.5 text-sm font-mono text-amber-300 outline-none transition" />
+              </div>
+              <div>
+                <label for="val-8" class="block text-xs font-medium text-slate-400 mb-1.5">Grade 8 ($)</label>
+                <input id="val-8" type="number" min="0" step="1" value="40" class="w-full rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20 px-3 py-2.5 text-sm font-mono text-rose-300 outline-none transition" />
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2.5">Marketplace deduction automatically applies your editable eBay fee % + <strong>$0.30</strong> fixed transaction fee per sale.</p>
+          </div>
+        </div>
+
+        <!-- 4. Auto-Balancing Grade Probability Sliders -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 space-y-5 shadow-lg shadow-black/20">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Grade Probability Odds</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Sliders auto-balance to always total 100%.</p>
+            </div>
+            <span id="prob-total-pill" class="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-xs font-mono font-bold text-emerald-300">100%</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Grade 10 Slider -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold text-emerald-300">Gem Mint 10</span>
+                <span id="prob-10-label" class="font-mono font-bold text-white">35%</span>
+              </div>
+              <input id="prob-10" type="range" min="0" max="100" value="35" class="w-full bg-slate-800 accent-emerald-400" />
+            </div>
+
+            <!-- Grade 9 Slider -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold text-amber-300">Mint 9</span>
+                <span id="prob-9-label" class="font-mono font-bold text-white">45%</span>
+              </div>
+              <input id="prob-9" type="range" min="0" max="100" value="45" class="w-full bg-slate-800 accent-amber-400" />
+            </div>
+
+            <!-- Grade 8 Slider -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold text-rose-300">NM-MT 8 or lower</span>
+                <span id="prob-8-label" class="font-mono font-bold text-white">20%</span>
+              </div>
+              <input id="prob-8" type="range" min="0" max="100" value="20" class="w-full bg-slate-800 accent-rose-400" />
+            </div>
+          </div>
+
+          <!-- Visual Stacked Odds Bar -->
+          <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-800 border border-slate-700/70">
+            <div id="bar-p10" class="h-full bg-emerald-500 transition-all duration-150" style="width: 35%"></div>
+            <div id="bar-p9" class="h-full bg-amber-400 transition-all duration-150" style="width: 45%"></div>
+            <div id="bar-p8" class="h-full bg-rose-500 transition-all duration-150" style="width: 20%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Verdict & EV Dashboard (5 cols on lg) -->
+      <aside class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+
+        <!-- 5. Verdict Banner -->
+        <div id="verdict-card" class="rounded-2xl border p-6 transition-all duration-200 shadow-xl shadow-black/25 bg-emerald-500/10 border-emerald-500/40">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-slate-300">Grading Verdict</span>
+            <span id="verdict-badge" class="rounded-full px-3 py-1 text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-slate-950">SUBMIT</span>
+          </div>
+          <h2 id="verdict-headline" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Strong Submit EV</h2>
+          <p id="verdict-explanation" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">Expected graded profit beats selling raw even after grading, shipping, and marketplace fees.</p>
+
+          <!-- Key EV Metrics -->
+          <div class="grid grid-cols-2 gap-3 mt-5">
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-3.5">
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider">Expected Net Profit</div>
+              <div id="metric-ev-profit" class="text-xl font-mono font-extrabold text-emerald-400 mt-1">+$0.00</div>
+              <div id="metric-roi-pct" class="text-[11px] font-mono text-slate-400 mt-0.5">0.0% ROI</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800/90 p-3.5">
+              <div class="text-[11px] text-slate-400 uppercase tracking-wider">EV vs. Sell Raw</div>
+              <div id="metric-ev-vs-raw" class="text-xl font-mono font-extrabold text-sky-300 mt-1">+$0.00</div>
+              <div id="metric-raw-net" class="text-[11px] font-mono text-slate-400 mt-0.5">Raw net: $0.00</div>
+            </div>
+          </div>
+
+          <!-- Secondary Breakdown -->
+          <div class="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-y-2 text-xs">
+            <span class="text-slate-400">All-In Graded Cost</span>
+            <span id="metric-all-in" class="text-right font-mono font-semibold text-white">$0.00</span>
+            <span class="text-slate-400">Expected Net Payout</span>
+            <span id="metric-ev-payout" class="text-right font-mono font-semibold text-sky-300">$0.00</span>
+            <span class="text-slate-400">Break-Even Sale Price</span>
+            <span id="metric-break-even" class="text-right font-mono font-semibold text-amber-300">$0.00</span>
+          </div>
+
+          <!-- Add to Queue CTA -->
+          <button id="add-to-queue-btn" type="button" class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-5 py-3 shadow-lg shadow-emerald-500/20 transition active:scale-[0.99] cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Card to Submission Queue
+          </button>
+        </div>
+
+        <!-- Visual Comparison Bar Chart -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 shadow-lg shadow-black/20">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-4">Net Proceeds Comparison</h3>
+
+          <div class="space-y-4">
+            <!-- Expected Net Graded Value -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium text-emerald-300">Expected Net Graded Value</span>
+                <span id="chart-graded-label" class="font-mono font-bold text-white">$0.00</span>
+              </div>
+              <div class="h-7 w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden p-1">
+                <div id="chart-graded-bar" class="h-full rounded-md bg-gradient-to-r from-emerald-600 to-emerald-400 transition-all duration-300" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <!-- Net Sell Raw -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium text-sky-300">Sell Raw Net Payout</span>
+                <span id="chart-raw-label" class="font-mono font-bold text-white">$0.00</span>
+              </div>
+              <div class="h-7 w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden p-1">
+                <div id="chart-raw-bar" class="h-full rounded-md bg-gradient-to-r from-sky-600 to-sky-400 transition-all duration-300" style="width: 35%"></div>
+              </div>
+            </div>
+
+            <!-- All-In Cost Reference -->
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-medium text-slate-400">All-In Graded Cost</span>
+                <span id="chart-cost-label" class="font-mono font-bold text-slate-300">$0.00</span>
+              </div>
+              <div class="h-7 w-full rounded-lg bg-slate-950 border border-slate-800 overflow-hidden p-1">
+                <div id="chart-cost-bar" class="h-full rounded-md bg-gradient-to-r from-slate-600 to-slate-400 transition-all duration-300" style="width: 40%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 6. Persistent Submission Queue -->
+    <section class="rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl shadow-black/25 overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-white tracking-tight">Submission Queue</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Saved locally in your browser. Batch cards before sending to PSA, BGS, CGC, SGC, or TAG.</p>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs px-4 py-2.5 transition cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Export CSV
+          </button>
+          <button id="clear-queue-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 font-semibold text-xs px-3.5 py-2.5 transition cursor-pointer">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Queue Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 bg-slate-950/60 border-b border-slate-800 text-xs">
+        <div class="p-4">
+          <div class="text-slate-500 uppercase tracking-wider text-[10px]">Cards in Batch</div>
+          <div id="queue-count" class="text-lg font-mono font-bold text-white mt-0.5">0</div>
+        </div>
+        <div class="p-4">
+          <div class="text-slate-500 uppercase tracking-wider text-[10px]">Total All-In Cost</div>
+          <div id="queue-total-cost" class="text-lg font-mono font-bold text-slate-200 mt-0.5">$0.00</div>
+        </div>
+        <div class="p-4">
+          <div class="text-slate-500 uppercase tracking-wider text-[10px]">Total Expected Payout</div>
+          <div id="queue-total-payout" class="text-lg font-mono font-bold text-sky-300 mt-0.5">$0.00</div>
+        </div>
+        <div class="p-4">
+          <div class="text-slate-500 uppercase tracking-wider text-[10px]">Total Batch EV Profit</div>
+          <div id="queue-total-profit" class="text-lg font-mono font-bold text-emerald-400 mt-0.5">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Queue Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-950/40 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-3 px-5">Card</th>
+              <th class="py-3 px-4">Service Tier</th>
+              <th class="py-3 px-4 text-right">All-In Cost</th>
+              <th class="py-3 px-4 text-right">EV Payout</th>
+              <th class="py-3 px-4 text-right">Net EV Profit</th>
+              <th class="py-3 px-4 text-center">Verdict</th>
+              <th class="py-3 px-5 text-right">Remove</th>
+            </tr>
+          </thead>
+          <tbody id="queue-body" class="divide-y divide-slate-800/80">
+            <tr>
+              <td colspan="7" class="py-10 text-center text-xs text-slate-500">No cards in your submission queue yet. Scan or configure a card above and click <strong>Add Card to Submission Queue</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Pro Plan Upgrade Modal -->
+  <div id="pro-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 shadow-2xl space-y-5 animate-fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-2">SlabROI Pro</span>
+          <h3 class="text-xl font-extrabold text-white tracking-tight">Upgrade Your Grading Edge</h3>
+          <p class="text-xs text-slate-400 mt-1">Unlimited AI card scans, live comp lookups, cloud-synced queues, and Whatnot/eBay CSV exports.</p>
+        </div>
+        <button id="close-pro-modal-btn" type="button" aria-label="Close modal" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Plan Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-xl bg-slate-950/80 border border-slate-700 p-4">
+          <div class="text-xs font-semibold text-slate-300">Monthly</div>
+          <div class="text-2xl font-extrabold text-white mt-1">$9.99<span class="text-xs font-normal text-slate-400">/mo</span></div>
+          <div class="text-[11px] text-slate-500 mt-1">Cancel anytime</div>
+        </div>
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-4 relative">
+          <span class="absolute -top-2.5 right-2.5 rounded-full bg-emerald-500 text-slate-950 text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5">Save 34%</span>
+          <div class="text-xs font-semibold text-emerald-300">Annual Founder</div>
+          <div class="text-2xl font-extrabold text-white mt-1">$79<span class="text-xs font-normal text-slate-400">/yr</span></div>
+          <div class="text-[11px] text-emerald-300/80 mt-1">$6.58 / month</div>
+        </div>
+      </div>
+
+      <ul class="space-y-2 text-xs text-slate-300">
+        <li class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+          Unlimited Gemini AI front &amp; back defect scans
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+          Custom fee presets for PSA, BGS, CGC, SGC &amp; TAG
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold">✓</span>
+          One-click CSV export formatted for submission batches
+        </li>
+      </ul>
+
+      <!-- Replace href/action below with your Stripe Payment Link or RevenueCat paywall trigger -->
+      <button id="mock-upgrade-btn" type="button" class="w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+        Continue to Checkout (Stripe / RevenueCat)
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // --- Configuration & State ---
+    const STORAGE_KEY = 'slabroi_submission_queue_v2';
+    const FIXED_TXN_FEE = 0.30;
+    let submissionQueue = [];
+    let activeCompany = 'PSA';
+
+    // Updated December 2026 Grading Company & Tier Fee Schedules
+    const GRADER_TIERS = {
+      PSA: [
+        { id: 'psa_value', name: 'Value', fee: 39.99, cap: 500, eta: '75–85 biz days', status: 'open' },
+        { id: 'psa_standard', name: 'Standard', fee: 59.99, cap: 1000, eta: '60–70 biz days', status: 'open' },
+        { id: 'psa_priority', name: 'Priority', fee: 79.99, cap: 1500, eta: '40–50 biz days', status: 'open' },
+        { id: 'psa_express', name: 'Express', fee: 199.00, cap: 2500, eta: '20–30 biz days', status: 'open' },
+        { id: 'psa_super', name: 'Super Express', fee: 349.00, cap: 5000, eta: '10–15 biz days', status: 'open' },
+        { id: 'psa_premier', name: 'Premier', fee: 599.00, cap: 10000, eta: '7–10 biz days', status: 'open' },
+      ],
+      BGS: [
+        { id: 'bgs_base_no_sub', name: 'Base (No Subgrades)', fee: 14.95, cap: null, eta: '120+ biz days', status: 'paused' },
+        { id: 'bgs_base_sub', name: 'Base w/ Subgrades', fee: 17.95, cap: null, eta: '120+ biz days', status: 'paused' },
+        { id: 'bgs_standard', name: 'Standard', fee: 34.95, cap: null, eta: '45 biz days', status: 'paused' },
+        { id: 'bgs_express', name: 'Express', fee: 79.95, cap: null, eta: '15 biz days', status: 'open' },
+        { id: 'bgs_priority', name: 'Priority', fee: 124.95, cap: null, eta: '5 biz days', status: 'paused' },
+      ],
+      CGC: [
+        { id: 'cgc_bulk', name: 'Bulk (25-card min)', fee: 17.00, cap: 500, eta: '150 days', status: 'open' },
+        { id: 'cgc_economy', name: 'Economy', fee: 20.00, cap: 1000, eta: '90 days', status: 'open' },
+        { id: 'cgc_standard', name: 'Standard', fee: 55.00, cap: 3000, eta: '10 days', status: 'open' },
+        { id: 'cgc_express', name: 'Express', fee: 100.00, cap: 10000, eta: '5 days', status: 'open' },
+        { id: 'cgc_walkthrough', name: 'WalkThrough', fee: 300.00, cap: 100000, eta: '2 days', status: 'open' },
+      ],
+      SGC: [
+        { id: 'sgc_std_1500', name: 'Standard (<$1,500)', fee: 50.00, cap: 1500, eta: '40+ biz days', status: 'open' },
+        { id: 'sgc_std_3500', name: 'Standard (<$3,500)', fee: 85.00, cap: 3500, eta: '40+ biz days', status: 'open' },
+        { id: 'sgc_exp_3500', name: 'Expedited (<$3,500)', fee: 150.00, cap: 3500, eta: '2–3 biz days', status: 'open' },
+        { id: 'sgc_exp_7500', name: 'Expedited (<$7,500)', fee: 250.00, cap: 7500, eta: '2–3 biz days', status: 'open' },
+        { id: 'sgc_exp_20k', name: 'Expedited (<$20,000)', fee: 500.00, cap: 20000, eta: '2–3 biz days', status: 'open' },
+      ],
+    };
+
+    const COMPARE_OPEN_TIERS = [
+      { company: 'PSA', label: 'Value', fee: 39.99 },
+      { company: 'BGS', label: 'Express', fee: 79.95 },
+      { company: 'CGC', label: 'Economy', fee: 20.00 },
+      { company: 'SGC', label: 'Standard (<$1.5k)', fee: 50.00 },
+    ];
+
+    const WALKTHROUGH_STEPS = [
+      { title: '1. Snap Front & Back Photos', desc: 'Upload or capture crisp photos of both sides of any sports or TCG card directly from your phone or desktop.', time: '0:00 / 1:00' },
+      { title: '2. AI Checks Defects & Comps', desc: 'Gemini Vision inspects centering, corners, edges, and surface defects—then auto-fills realistic raw, 8, 9, and 10 comps.', time: '0:15 / 1:00' },
+      { title: '3. Pick Grader & 2026 Tier', desc: 'Compare live December 2026 fees across PSA, BGS, CGC, and SGC with automatic upcharge-risk alerts on high-value slabs.', time: '0:30 / 1:00' },
+      { title: '4. Get Instant EV Verdict', desc: 'See your exact Expected Net Value (EV), net profit vs. selling raw, and batch winning cards to your CSV submission queue.', time: '0:45 / 1:00' },
+    ];
+      chartRawLabel: document.getElementById('chart-raw-label'),
+      chartRawBar: document.getElementById('chart-raw-bar'),
+      chartCostLabel: document.getElementById('chart-cost-label'),
+      chartCostBar: document.getElementById('chart-cost-bar'),
+      addToQueueBtn: document.getElementById('add-to-queue-btn'),
+      exportCsvBtn: document.getElementById('export-csv-btn'),
+      clearQueueBtn: document.getElementById('clear-queue-btn'),
+      queueCount: document.getElementById('queue-count'),
+      queueTotalCost: document.getElementById('queue-total-cost'),
+      queueTotalPayout: document.getElementById('queue-total-payout'),
+      queueTotalProfit: document.getElementById('queue-total-profit'),
+      queueBody: document.getElementById('queue-body'),
+      proModal: document.getElementById('pro-modal'),
+      openProModalBtn: document.getElementById('open-pro-modal-btn'),
+      closeProModalBtn: document.getElementById('close-pro-modal-btn'),
+      mockUpgradeBtn: document.getElementById('mock-upgrade-btn'),
+      toastContainer: document.getElementById('toast-container'),
+      // AI Scanner elements
+      frontDropzone: document.getElementById('front-dropzone'),
+      frontInput: document.getElementById('front-input'),
+      frontPlaceholder: document.getElementById('front-placeholder'),
+      frontPreview: document.getElementById('front-preview'),
+      frontRemoveBtn: document.getElementById('front-remove-btn'),
+      frontLabelChip: document.getElementById('front-label-chip'),
+      backDropzone: document.getElementById('back-dropzone'),
+      backInput: document.getElementById('back-input'),
+      backPlaceholder: document.getElementById('back-placeholder'),
+      backPreview: document.getElementById('back-preview'),
+      backRemoveBtn: document.getElementById('back-remove-btn'),
+      backLabelChip: document.getElementById('back-label-chip'),
+      clearPhotosBtn: document.getElementById('clear-photos-btn'),
+      analyzeCardBtn: document.getElementById('analyze-card-btn'),
+      analyzeIcon: document.getElementById('analyze-icon'),
+      analyzeSpinner: document.getElementById('analyze-spinner'),
+      analyzeBtnText: document.getElementById('analyze-btn-text'),
+      demoScanBtn: document.getElementById('demo-scan-btn'),
+      scanStatusText: document.getElementById('scan-status-text'),
+      aiReportPanel: document.getElementById('ai-report-panel'),
+      aiDetectedMeta: document.getElementById('ai-detected-meta'),
+      aiCenteringBadge: document.getElementById('ai-centering-badge'),
+      aiNoteCentering: document.getElementById('ai-note-centering'),
+      aiNoteCorners: document.getElementById('ai-note-corners'),
+      aiNoteEdges: document.getElementById('ai-note-edges'),
+      aiNoteSurface: document.getElementById('ai-note-surface'),
+      aiSummaryText: document.getElementById('ai-summary-text'),
+      aiScannedFieldBadge: document.getElementById('ai-scanned-field-badge'),
+      // Walkthrough & 2026 Grader selector elements
+      walkthroughToggleBtn: document.getElementById('walkthrough-toggle-btn'),
+      walkthroughChevron: document.getElementById('walkthrough-chevron'),
+      walkthroughBody: document.getElementById('walkthrough-body'),
+      wtStepBadge: document.getElementById('wt-step-badge'),
+      wtTimecode: document.getElementById('wt-timecode'),
+      wtStepTitle: document.getElementById('wt-step-title'),
+      wtStepDesc: document.getElementById('wt-step-desc'),
+      wtPlayBtn: document.getElementById('wt-play-btn'),
+      wtPlayIcon: document.getElementById('wt-play-icon'),
+      wtPauseIcon: document.getElementById('wt-pause-icon'),
+      wtPlayText: document.getElementById('wt-play-text'),
+      wtProgressBar: document.getElementById('wt-progress-bar'),
+      companyTabs: document.getElementById('company-tabs'),
+      tierMetaNote: document.getElementById('tier-meta-note'),
+      upchargeWarningBadge: document.getElementById('upcharge-warning-badge'),
+      compareGradersBody: document.getElementById('compare-graders-body'),
+    };
+
+    // --- Utilities ---
+    const fmt = (n) => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtSigned = (n) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n));
+    const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      const colorClass = type === 'success'
+        ? 'bg-emerald-500 text-slate-950'
+        : 'bg-slate-800 text-slate-100 border border-slate-700';
+      toast.className = `${colorClass} pointer-events-auto rounded-xl px-4 py-2.5 text-xs font-bold shadow-xl animate-fade-in`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function netAfterFees(grossPrice, feePct) {
+      if (grossPrice <= 0) return 0;
+      return Math.max(0, grossPrice * (1 - feePct / 100) - FIXED_TXN_FEE);
+    }
+
+    // --- Auto-Balancing Probability Sliders (always sum to 100%) ---
+    function balanceSliders(changedId) {
+      let v10 = parseInt(el.prob10.value, 10) || 0;
+      let v9 = parseInt(el.prob9.value, 10) || 0;
+      let v8 = parseInt(el.prob8.value, 10) || 0;
+
+      if (changedId === 'prob-10') {
+        const remaining = 100 - v10;
+        const otherSum = v9 + v8;
+        if (otherSum === 0) {
+          v9 = Math.round(remaining / 2);
+          v8 = remaining - v9;
+        } else {
+          v9 = Math.round((v9 / otherSum) * remaining);
+          v8 = remaining - v9;
+        }
+      } else if (changedId === 'prob-9') {
+        const remaining = 100 - v9;
+        const otherSum = v10 + v8;
+        if (otherSum === 0) {
+          v10 = Math.round(remaining / 2);
+          v8 = remaining - v10;
+        } else {
+          v10 = Math.round((v10 / otherSum) * remaining);
+          v8 = remaining - v10;
+        }
+      } else if (changedId === 'prob-8') {
+        const remaining = 100 - v8;
+        const otherSum = v10 + v9;
+        if (otherSum === 0) {
+          v10 = Math.round(remaining / 2);
+          v9 = remaining - v10;
+        } else {
+          v10 = Math.round((v10 / otherSum) * remaining);
+          v9 = remaining - v10;
+        }
+      }
+
+      el.prob10.value = v10;
+      el.prob9.value = v9;
+      el.prob8.value = v8;
+      calculate();
+    }
+
+    // --- Core EV Calculation ---
+    function getMetrics() {
+      const rawPurchase = parseFloat(el.rawPurchase.value) || 0;
+      const gradingFee = parseFloat(el.gradingFee.value) || 0;
+      const shippingFee = parseFloat(el.shippingFee.value) || 0;
+      const feePct = Math.min(50, Math.max(0, parseFloat(el.marketFeePct.value) || 0));
+
+      const rawSale = parseFloat(el.rawSale.value) || 0;
+      const val10 = parseFloat(el.val10.value) || 0;
+      const val9 = parseFloat(el.val9.value) || 0;
+      const val8 = parseFloat(el.val8.value) || 0;
+
+      const p10Pct = parseInt(el.prob10.value, 10) || 0;
+      const p9Pct = parseInt(el.prob9.value, 10) || 0;
+      const p8Pct = parseInt(el.prob8.value, 10) || 0;
+
+      const p10 = p10Pct / 100;
+      const p9 = p9Pct / 100;
+      const p8 = p8Pct / 100;
+
+      const allInCost = rawPurchase + gradingFee + shippingFee;
+      const rawNetPayout = netAfterFees(rawSale, feePct);
+      const net10Payout = netAfterFees(val10, feePct);
+      const net9Payout = netAfterFees(val9, feePct);
+      const net8Payout = netAfterFees(val8, feePct);
+
+      const evNetPayout = (p10 * net10Payout) + (p9 * net9Payout) + (p8 * net8Payout);
+      const evTotalProfit = evNetPayout - allInCost;
+      const evAdvantageVsRaw = evNetPayout - (rawNetPayout + gradingFee + shippingFee);
+      const roiPct = allInCost > 0 ? (evTotalProfit / allInCost) * 100 : 0;
+      const breakEvenSale = feePct < 100 ? (allInCost + FIXED_TXN_FEE) / (1 - feePct / 100) : 0;
+
+      let verdict = 'SELL RAW';
+      let headline = 'Sell Raw — Fees Eat Profit';
+      let explanation = 'Grading and shipping costs outweigh the expected slab premium. Selling raw keeps more cash in your pocket.';
+
+      if (evAdvantageVsRaw >= 12 && evTotalProfit > 0) {
+        verdict = 'SUBMIT';
+        headline = 'Strong Submit EV';
+        explanation = `Expected graded payout beats selling raw by ${fmt(evAdvantageVsRaw)} after grading, shipping, and ${feePct}% marketplace fees.`;
+      } else if (evAdvantageVsRaw >= -5 && evTotalProfit > -5) {
+        verdict = 'BORDERLINE';
+        headline = 'Borderline — Inspect Under Light';
+        explanation = 'The margin is thin. Double-check corners, print lines, and centering under bright LED light before committing to grading fees.';
+      }
+
+      const selectedOpt = el.serviceTier.options[el.serviceTier.selectedIndex];
+      const tierLabel = selectedOpt ? `${activeCompany} ${selectedOpt.dataset.name}` : activeCompany;
+      const tierCap = selectedOpt && selectedOpt.dataset.cap ? parseFloat(selectedOpt.dataset.cap) : null;
+
+      return {
+        name: el.cardName.value.trim() || 'Untitled Card',
+        category: el.cardCategory.value,
+        tierLabel,
+        tierCap,
+        allInCost,
+        rawNetPayout,
+        evNetPayout,
+        evTotalProfit,
+        evAdvantageVsRaw,
+        roiPct,
+        breakEvenSale,
+        verdict,
+        headline,
+        explanation,
+        p10Pct,
+        p9Pct,
+        p8Pct,
+        thumb: scanState.thumbDataUrl || null,
+        aiScanned: scanState.aiScanned,
+        rawPurchase,
+        shippingFee,
+        val10,
+      };
+    }
+
+    function populateTierOptions(company) {
+      activeCompany = company;
+      const tiers = GRADER_TIERS[company] || [];
+      el.serviceTier.innerHTML = tiers.map((t) => {
+        const capStr = t.cap ? ` • $${t.cap.toLocaleString()} cap` : '';
+        const statusStr = t.status === 'paused' ? ' [PAUSED]' : '';
+        return `<option value="${t.id}" data-fee="${t.fee}" data-cap="${t.cap || ''}" data-eta="${t.eta}" data-status="${t.status}" data-name="${escapeHtml(t.name)}">${company} ${escapeHtml(t.name)} — $${t.fee.toFixed(2)}${capStr} • ${t.eta}${statusStr}</option>`;
+      }).join('');
+
+      document.querySelectorAll('.company-tab').forEach((btn) => {
+        const isActive = btn.dataset.company === company;
+        btn.className = isActive
+          ? 'company-tab rounded-xl border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 font-bold text-xs py-2 transition cursor-pointer'
+          : 'company-tab rounded-xl border border-slate-700 bg-slate-950/80 text-slate-400 hover:text-white font-bold text-xs py-2 transition cursor-pointer';
+      });
+
+      const firstOpenIdx = tiers.findIndex((t) => t.status === 'open');
+      if (firstOpenIdx >= 0) el.serviceTier.selectedIndex = firstOpenIdx;
+      const activeOpt = el.serviceTier.options[el.serviceTier.selectedIndex];
+      if (activeOpt) {
+        el.gradingFee.value = activeOpt.dataset.fee;
+        updateTierMetaNote(activeOpt);
+      }
+      calculate();
+    }
+
+    function updateTierMetaNote(opt) {
+      if (!opt) return;
+      const statusBadge = opt.dataset.status === 'paused' ? 'Currently paused — verify availability before submitting. ' : 'Currently open. ';
+      const capText = opt.dataset.cap ? `Max declared value: $${Number(opt.dataset.cap).toLocaleString()}. ` : 'No declared value cap listed. ';
+      el.tierMetaNote.textContent = `${statusBadge}${capText}Est. turnaround: ${opt.dataset.eta}.`;
+    }
+
+    function renderCompareGradersTable(m) {
+      el.compareGradersBody.innerHTML = COMPARE_OPEN_TIERS.map((g) => {
+        const allIn = m.rawPurchase + g.fee + m.shippingFee;
+        const profit = m.evNetPayout - allIn;
+        const isSelected = activeCompany === g.company;
+        return `
+          <tr class="${isSelected ? 'bg-emerald-500/10' : 'hover:bg-slate-800/30'} transition">
+            <td class="py-2 px-3 font-bold ${isSelected ? 'text-emerald-300' : 'text-white'}">${g.company}</td>
+            <td class="py-2 px-3 text-slate-300">${g.label}</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-300">$${g.fee.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtSigned(profit)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function calculate() {
+      const m = getMetrics();
+
+      // Upcharge Risk Warning
+      if (m.tierCap && m.val10 > m.tierCap) {
+        el.upchargeWarningBadge.classList.remove('hidden');
+        el.upchargeWarningBadge.textContent = `⚠ Upcharge Risk! (10 comp > $${m.tierCap.toLocaleString()})`;
+      } else {
+        el.upchargeWarningBadge.classList.add('hidden');
+      }
+
+      // Update Compare All 4 Graders Mini-Table
+      renderCompareGradersTable(m);
+
+    function renderQueue() {
+      el.queueCount.textContent = submissionQueue.length;
+      if (submissionQueue.length === 0) {
+        el.queueTotalCost.textContent = '$0.00';
+        el.queueTotalPayout.textContent = '$0.00';
+        el.queueTotalProfit.textContent = '$0.00';
+        el.queueBody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-xs text-slate-500">No cards in your submission queue yet. Scan or configure a card above and click <strong>Add Card to Submission Queue</strong>.</td></tr>';
+        return;
+      }
+
+      let totalCost = 0;
+      let totalPayout = 0;
+      let totalProfit = 0;
+
+      el.queueBody.innerHTML = submissionQueue.map((item, idx) => {
+        totalCost += item.allInCost;
+        totalPayout += item.evNetPayout;
+        totalProfit += item.evTotalProfit;
+
+        const badgeClass = item.verdict === 'SUBMIT'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : item.verdict === 'BORDERLINE'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3.5 px-5 font-medium text-white max-w-[280px]">
+              <div class="flex items-center gap-3 min-w-0">
+                ${item.thumb
+                  ? `<img src="${item.thumb}" alt="Card thumbnail" class="w-8 h-11 rounded object-cover border border-slate-700 flex-shrink-0 bg-slate-950" />`
+                  : `<div class="w-8 h-11 rounded border border-slate-800 bg-slate-950/70 flex items-center justify-center text-[9px] text-slate-600 flex-shrink-0">CARD</div>`
+                }
+                <div class="min-w-0">
+                  <div class="truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="text-[10px] text-slate-400">${escapeHtml(item.category || 'Sports')}</span>
+                    ${item.aiScanned ? `<span class="inline-block text-[9px] font-bold uppercase tracking-wider text-emerald-400">• AI Scanned</span>` : ''}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-300">${escapeHtml(item.tierLabel)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-slate-200">${fmt(item.allInCost)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-sky-300">${fmt(item.evNetPayout)}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-semibold ${item.evTotalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtSigned(item.evTotalProfit)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${badgeClass}">${item.verdict}</span>
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <button data-delete-idx="${idx}" type="button" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-rose-500/10 transition cursor-pointer" title="Remove card">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      el.queueTotalCost.textContent = fmt(totalCost);
+      el.queueTotalPayout.textContent = fmt(totalPayout);
+      el.queueTotalProfit.textContent = fmtSigned(totalProfit);
+      el.queueTotalProfit.className = `text-lg font-mono font-bold mt-0.5 ${totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    function exportCsv() {
+      if (submissionQueue.length === 0) {
+        showToast('Add at least one card before exporting.', 'info');
+        return;
+      }
+      const headers = ['Card Name', 'Category', 'Service Tier', 'AI Scanned', 'All-In Cost', 'EV Payout', 'Net EV Profit', 'Verdict', 'P10%', 'P9%', 'P8%'];
+      const rows = submissionQueue.map((item) => [
+        `"${String(item.name).replace(/"/g, '""')}"`,
+        `"${String(item.category || 'Sports')}"`,
+        `"${String(item.tierLabel)}"`,
+        item.aiScanned ? 'Yes' : 'No',
+        item.allInCost.toFixed(2),
+        item.evNetPayout.toFixed(2),
+        item.evTotalProfit.toFixed(2),
+        item.verdict,
+        item.p10Pct,
+        item.p9Pct,
+        item.p8Pct,
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `slabroi-batch-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!');
+    }
+
+    // --- Event Listeners ---
+    el.companyTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-company]');
+      if (!btn) return;
+      populateTierOptions(btn.dataset.company);
+    });
+
+    el.serviceTier.addEventListener('change', () => {
+      const opt = el.serviceTier.options[el.serviceTier.selectedIndex];
+      el.gradingFee.value = opt.dataset.fee || 39.99;
+      updateTierMetaNote(opt);
+      calculate();
+    });
+
+    // Walkthrough Player Controls
+    let wtIndex = 0;
+    let wtTimer = null;
+    function setWalkthroughStep(idx) {
+      wtIndex = idx;
+      const step = WALKTHROUGH_STEPS[idx];
+      el.wtStepBadge.textContent = `Step ${idx + 1} of ${WALKTHROUGH_STEPS.length}`;
+      el.wtTimecode.textContent = step.time;
+      el.wtStepTitle.textContent = step.title;
+      el.wtStepDesc.textContent = step.desc;
+      el.wtProgressBar.style.width = `${((idx + 1) / WALKTHROUGH_STEPS.length) * 100}%`;
+      document.querySelectorAll('.wt-pill').forEach((pill, pIdx) => {
+        pill.className = pIdx === idx
+          ? 'wt-pill rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-2 text-left transition cursor-pointer'
+          : 'wt-pill rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-left hover:border-slate-700 transition cursor-pointer';
+      });
+    }
+    function stopWalkthrough() {
+      if (wtTimer) { clearInterval(wtTimer); wtTimer = null; }
+      el.wtPlayIcon.classList.remove('hidden');
+      el.wtPauseIcon.classList.add('hidden');
+      el.wtPlayText.textContent = 'Play Walkthrough';
+    }
+    el.wtPlayBtn.addEventListener('click', () => {
+      if (wtTimer) { stopWalkthrough(); return; }
+      el.wtPlayIcon.classList.add('hidden');
+      el.wtPauseIcon.classList.remove('hidden');
+      el.wtPlayText.textContent = 'Pause';
+      wtTimer = setInterval(() => {
+        setWalkthroughStep((wtIndex + 1) % WALKTHROUGH_STEPS.length);
+      }, 2800);
+    });
+    document.querySelectorAll('.wt-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        stopWalkthrough();
+        setWalkthroughStep(parseInt(pill.dataset.wtStep, 10));
+      });
+    });
+    el.walkthroughToggleBtn.addEventListener('click', () => {
+      const hidden = el.walkthroughBody.classList.toggle('hidden');
+      el.walkthroughChevron.classList.toggle('rotate-180', !hidden);
+      if (hidden) stopWalkthrough();
+    });
+
+    // Embedded Video Fallback & Interactive Steps Toggle
+    const wtVideoEl = document.getElementById('wt-video-el');
+    const wtVideoFallback = document.getElementById('wt-video-fallback');
+    const wtInteractivePanel = document.getElementById('wt-interactive-panel');
+    const wtToggleStepsBtn = document.getElementById('wt-toggle-steps-btn');
+    const wtShowInteractiveBtn = document.getElementById('wt-show-interactive-btn');
+
+    function showInteractiveWalkthrough(forceOpen = false) {
+      const isHidden = wtInteractivePanel.classList.contains('hidden');
+      const shouldShow = forceOpen ? true : isHidden;
+      wtInteractivePanel.classList.toggle('hidden', !shouldShow);
+      wtToggleStepsBtn.textContent = shouldShow
+        ? 'Hide 4-Step Interactive Walkthrough'
+        : 'Show 4-Step Interactive Walkthrough';
+    }
+
+    if (wtVideoEl) {
+      wtVideoEl.addEventListener('error', () => {
+        wtVideoFallback.classList.remove('hidden');
+        showInteractiveWalkthrough(true);
+      });
+    }
+    if (wtToggleStepsBtn) {
+      wtToggleStepsBtn.addEventListener('click', () => showInteractiveWalkthrough(false));
+    }
+    if (wtShowInteractiveBtn) {
+      wtShowInteractiveBtn.addEventListener('click', () => showInteractiveWalkthrough(true));
+    }
+    }
+
+    function createThumbnail(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 96;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    function handleCardImage(side, file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG, PNG, or WebP).', 'info');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        const base64 = dataUrl.split(',')[1];
+        if (side === 'front') {
+          scanState.frontDataUrl = dataUrl;
+          scanState.frontBase64 = base64;
+          scanState.frontMime = file.type;
+          scanState.thumbDataUrl = await createThumbnail(dataUrl);
+          el.frontPreview.src = dataUrl;
+          el.frontPreview.classList.remove('hidden');
+          el.frontPlaceholder.classList.add('hidden');
+          el.frontRemoveBtn.classList.remove('hidden');
+          el.frontLabelChip.classList.remove('hidden');
+        } else {
+          scanState.backDataUrl = dataUrl;
+          scanState.backBase64 = base64;
+          scanState.backMime = file.type;
+          if (!scanState.thumbDataUrl) scanState.thumbDataUrl = await createThumbnail(dataUrl);
+          el.backPreview.src = dataUrl;
+          el.backPreview.classList.remove('hidden');
+          el.backPlaceholder.classList.add('hidden');
+          el.backRemoveBtn.classList.remove('hidden');
+          el.backLabelChip.classList.remove('hidden');
+        }
+        updateScannerControls();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSide(side) {
+      if (side === 'front') {
+        scanState.frontDataUrl = null;
+        scanState.frontBase64 = null;
+        scanState.frontMime = null;
+        el.frontInput.value = '';
+        el.frontPreview.src = '';
+        el.frontPreview.classList.add('hidden');
+        el.frontPlaceholder.classList.remove('hidden');
+        el.frontRemoveBtn.classList.add('hidden');
+        el.frontLabelChip.classList.add('hidden');
+      } else {
+        scanState.backDataUrl = null;
+        scanState.backBase64 = null;
+        scanState.backMime = null;
+        el.backInput.value = '';
+        el.backPreview.src = '';
+        el.backPreview.classList.add('hidden');
+        el.backPlaceholder.classList.remove('hidden');
+        el.backRemoveBtn.classList.add('hidden');
+        el.backLabelChip.classList.add('hidden');
+      }
+      if (!scanState.frontBase64 && !scanState.backBase64) scanState.thumbDataUrl = null;
+      updateScannerControls();
+    }
+
+    function bindDropzone(dropzone, input, removeBtn, side) {
+      dropzone.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        input.click();
+      });
+      input.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleCardImage(side, file);
+      });
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearSide(side);
+      });
+      ['dragenter', 'dragover'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-emerald-400', 'bg-emerald-500/10');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleCardImage(side, file);
+      });
+    }
+
+    bindDropzone(el.frontDropzone, el.frontInput, el.frontRemoveBtn, 'front');
+    bindDropzone(el.backDropzone, el.backInput, el.backRemoveBtn, 'back');
+
+    el.clearPhotosBtn.addEventListener('click', () => {
+      clearSide('front');
+      clearSide('back');
+      el.aiReportPanel.classList.add('hidden');
+      el.aiScannedFieldBadge.classList.add('hidden');
+      scanState.aiScanned = false;
+    });
+
+    function applyScanResult(data) {
+      if (data.cardTitle) el.cardName.value = data.cardTitle;
+      if (data.category && ['Sports', 'TCG', 'Vintage'].includes(data.category)) {
+        el.cardCategory.value = data.category;
+      }
+      if (Number.isFinite(data.estimatedRawSale)) el.rawSale.value = Math.round(data.estimatedRawSale);
+      if (Number.isFinite(data.estimatedGrade10)) el.val10.value = Math.round(data.estimatedGrade10);
+      if (Number.isFinite(data.estimatedGrade9)) el.val9.value = Math.round(data.estimatedGrade9);
+      if (Number.isFinite(data.estimatedGrade8)) el.val8.value = Math.round(data.estimatedGrade8);
+
+      let p10 = Math.max(0, Math.round(data.prob10 || 0));
+      let p9 = Math.max(0, Math.round(data.prob9 || 0));
+      let p8 = Math.max(0, Math.round(data.prob8 || 0));
+      const total = p10 + p9 + p8;
+      if (total > 0) {
+        p10 = Math.round((p10 / total) * 100);
+        p9 = Math.round((p9 / total) * 100);
+        p8 = Math.max(0, 100 - p10 - p9);
+      } else {
+        p10 = 35; p9 = 45; p8 = 20;
+      }
+      el.prob10.value = p10;
+      el.prob9.value = p9;
+      el.prob8.value = p8;
+
+      el.aiDetectedMeta.textContent = [data.yearBrandSet, data.playerOrCharacter, data.cardNumber, data.parallelOrSerial]
+        .filter(Boolean).join(' • ');
+      el.aiCenteringBadge.textContent = data.estimatedCenteringRatio || 'Est. Centering';
+      el.aiNoteCentering.textContent = data.centeringNote || '—';
+      el.aiNoteCorners.textContent = data.cornersNote || '—';
+      el.aiNoteEdges.textContent = data.edgesNote || '—';
+      el.aiNoteSurface.textContent = data.surfaceNote || '—';
+      el.aiSummaryText.textContent = data.conditionSummary || '';
+      el.aiReportPanel.classList.remove('hidden');
+      el.aiScannedFieldBadge.classList.remove('hidden');
+      scanState.aiScanned = true;
+      calculate();
+    }
+
+    // Demo / Fallback Scan button
+    el.demoScanBtn.addEventListener('click', () => {
+      applyScanResult({
+        cardTitle: '1999 Pokemon Base Set Charizard Holo #4/102',
+        category: 'TCG',
+        yearBrandSet: '1999 Pokemon Base Set',
+        playerOrCharacter: 'Charizard Holo',
+        cardNumber: '#4/102',
+        parallelOrSerial: 'Unlimited',
+        estimatedCenteringRatio: '53/47 L/R, 56/44 T/B',
+        centeringNote: 'Slightly top-heavy front, well-centered back',
+        cornersNote: 'Minor pinpoint whitening on back top-left',
+        edgesNote: 'Clean front edges, faint silvering top-right',
+        surfaceNote: 'Light holo micro-scratching under angle',
+        conditionSummary: 'Solid vintage candidate with strong eye appeal. Unlikely to gem due to minor holo wear and back whitening, making Grade 8/9 the realistic ceiling.',
+        prob10: 5,
+        prob9: 35,
+        prob8: 60,
+        estimatedRawSale: 260,
+        estimatedGrade10: 14500,
+        estimatedGrade9: 1450,
+        estimatedGrade8: 540,
+      });
+      el.rawPurchase.value = 220;
+      populateTierOptions('PSA');
+      el.serviceTier.value = 'psa_standard';
+      const opt = el.serviceTier.options[el.serviceTier.selectedIndex];
+      if (opt) { el.gradingFee.value = opt.dataset.fee; updateTierMetaNote(opt); }
+      el.shippingFee.value = 10;
+      calculate();
+      el.scanStatusText.textContent = 'Demo scan loaded! Adjust sliders or upload your own photos.';
+      showToast('Demo scan auto-filled!');
+    });
+
+    async function analyzeCardWithAI() {
+      if (!scanState.frontBase64 && !scanState.backBase64) return;
+
+      el.analyzeCardBtn.disabled = true;
+      el.analyzeIcon.classList.add('hidden');
+      el.analyzeSpinner.classList.remove('hidden');
+      el.analyzeBtnText.textContent = 'Analyzing Card...';
+      el.scanStatusText.textContent = 'Inspecting card details, centering, corners, edges & surface...';
+
+      const prompt = `You are an expert sports card and TCG grading authenticator (PSA/BGS/CGC/SGC/TAG).
+Analyze the provided card photo(s) (front and/or back).
+Return a JSON object with:
+- cardTitle: Full clean title (Year Brand/Set Player/Character Parallel #Number Serial if visible)
+- category: One of "Sports", "TCG", or "Vintage"
+- yearBrandSet: e.g. "2023 Bowman Chrome"
+- playerOrCharacter: Name
+- cardNumber: e.g. "#325" or ""
+- parallelOrSerial: e.g. "Green Refractor /99" or "Base"
+- estimatedCenteringRatio: e.g. "55/45 L/R, 52/48 T/B"
+- centeringNote: Brief note on front & back centering
+- cornersNote: Brief note on corner sharpness/whitening
+- edgesNote: Brief note on edges/chipping
+- surfaceNote: Brief note on gloss, print lines, or scratches
+- conditionSummary: 1-2 concise sentences summarizing overall gradeability
+- prob10: Realistic integer percentage (0-100) for Gem Mint 10
+- prob9: Realistic integer percentage (0-100) for Mint 9
+- prob8: Realistic integer percentage (0-100) for NM-MT 8 or lower (prob10 + prob9 + prob8 MUST equal 100)
+- estimatedRawSale: Realistic USD number for raw market comp
+- estimatedGrade10: Realistic USD number for Grade 10 comp
+- estimatedGrade9: Realistic USD number for Grade 9 comp
+- estimatedGrade8: Realistic USD number for Grade 8 comp`;
+
+      const parts = [{ text: prompt }];
+      if (scanState.frontBase64) {
+        parts.push({ text: 'Image 1: FRONT of card.' });
+        parts.push({ inlineData: { mimeType: scanState.frontMime || 'image/jpeg', data: scanState.frontBase64 } });
+      }
+      if (scanState.backBase64) {
+        parts.push({ text: 'Image 2: BACK of card.' });
+        parts.push({ inlineData: { mimeType: scanState.backMime || 'image/jpeg', data: scanState.backBase64 } });
+      }
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              cardTitle: { type: 'STRING' },
+              category: { type: 'STRING' },
+              yearBrandSet: { type: 'STRING' },
+              playerOrCharacter: { type: 'STRING' },
+              cardNumber: { type: 'STRING' },
+              parallelOrSerial: { type: 'STRING' },
+              estimatedCenteringRatio: { type: 'STRING' },
+              centeringNote: { type: 'STRING' },
+              cornersNote: { type: 'STRING' },
+              edgesNote: { type: 'STRING' },
+              surfaceNote: { type: 'STRING' },
+              conditionSummary: { type: 'STRING' },
+              prob10: { type: 'NUMBER' },
+              prob9: { type: 'NUMBER' },
+              prob8: { type: 'NUMBER' },
+              estimatedRawSale: { type: 'NUMBER' },
+              estimatedGrade10: { type: 'NUMBER' },
+              estimatedGrade9: { type: 'NUMBER' },
+              estimatedGrade8: { type: 'NUMBER' },
+            },
+            required: [
+              'cardTitle', 'estimatedCenteringRatio', 'centeringNote', 'cornersNote',
+              'edgesNote', 'surfaceNote', 'conditionSummary', 'prob10', 'prob9', 'prob8',
+              'estimatedRawSale', 'estimatedGrade10', 'estimatedGrade9', 'estimatedGrade8'
+            ],
+          },
+        },
+      };
+
+      // Note: Leave apiKey empty in Canvas sandbox; swap URL to your Vercel /api/scan proxy when deploying publicly.
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) throw new Error(`API returned status ${response.status}`);
+        const result = await response.json();
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('No structured response returned.');
+        const data = JSON.parse(rawJson);
+
+        applyScanResult(data);
+        el.scanStatusText.textContent = 'Scan complete! Review the auto-filled comps & odds below.';
+        showToast('Card scanned & calculator auto-filled!');
+      } catch (err) {
+        el.scanStatusText.innerHTML = `Live AI scan unavailable (${escapeHtml(err.message)}). Click <strong>Try Demo Scan</strong> or enter values manually.`;
+        showToast('No live API key configured — try Demo Scan.', 'info');
+      } finally {
+        el.analyzeIcon.classList.remove('hidden');
+        el.analyzeSpinner.classList.add('hidden');
+        el.analyzeBtnText.textContent = 'Analyze Card with AI';
+        el.analyzeCardBtn.disabled = !(scanState.frontBase64 || scanState.backBase64);
+      }
+    }
+
+    el.analyzeCardBtn.addEventListener('click', analyzeCardWithAI);
+
+    // --- Boot ---
+    loadQueue();
+    populateTierOptions('PSA');
+    renderQueue();
+  </script>
+</body>
+</html>
