@@ -5,6 +5,7 @@ const ALLOWED_ORIGINS = new Set([
   'http://127.0.0.1:8080',
   'capacitor://localhost',
   'http://localhost',
+  'https://slabroi-web.vercel.app',
 ]);
 
 const MAX_BODY_BYTES = 9 * 1024 * 1024;
